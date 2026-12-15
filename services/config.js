@@ -38,7 +38,7 @@ export const useSocketURL = () => {
 	const requestURL = useRequestURL()
 	const runtimeConfig = useRuntimeConfig()
 
-	if (runtimeConfig.public.showcase) return null
+	if (runtimeConfig.public.SHOWCASE) return null
 
 	switch (requestURL.hostname) {
 		case "astrotrek.io":

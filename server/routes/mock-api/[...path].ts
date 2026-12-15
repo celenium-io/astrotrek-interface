@@ -55,7 +55,7 @@ const shiftTime = (value: any, delta: number): any => {
 }
 
 export default defineEventHandler(async (event) => {
-	if (!useRuntimeConfig(event).public.showcase) {
+	if (!useRuntimeConfig(event).public.SHOWCASE) {
 		throw createError({ statusCode: 404 })
 	}
 
