@@ -7,9 +7,12 @@ import { useAppStore } from "@/store/app"
 export let socket = null
 
 export const init = () => {
+	const url = useSocketURL()
+	if (!url) return
+
 	const appStore = useAppStore()
 
-	socket = new WebSocket(useSocketURL())
+	socket = new WebSocket(url)
 
 	socket.addEventListener("open", (e) => {
 		/** Head Subscription */
@@ -47,7 +50,7 @@ export const init = () => {
 }
 
 export const close = () => {
-	socket.close()
+	socket?.close()
 }
 
 export default { init, close }

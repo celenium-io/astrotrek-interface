@@ -1,4 +1,8 @@
+const isShowcase = process.env.NUXT_PUBLIC_SHOWCASE === "true"
+
 export default defineNuxtConfig({
+	ssr: !isShowcase,
+
 	modules: ["@pinia/nuxt"],
 
 	app: {
@@ -52,6 +56,8 @@ export default defineNuxtConfig({
 		public: {
 			API_DEV: process.env.API_DEV,
 			WSS_DEV: process.env.WSS_DEV,
+
+			SHOWCASE: isShowcase,
 		},
 	},
 
