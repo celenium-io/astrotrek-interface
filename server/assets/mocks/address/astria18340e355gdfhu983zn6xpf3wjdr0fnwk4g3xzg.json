@@ -1,0 +1,1 @@
+{"id":703171,"first_height":5083069,"actions_count":5,"signed_tx_count":5,"nonce":4,"hash":"astria18340e355gdfhu983zn6xpf3wjdr0fnwk4g3xzg","is_bridge":false,"is_ibc_relayer":false,"is_sudo":false,"is_ibc_sudo":false,"balances":[{"currency":"transfer/channel-0/utia","value":"9595"},{"currency":"nria","value":"0"}]}

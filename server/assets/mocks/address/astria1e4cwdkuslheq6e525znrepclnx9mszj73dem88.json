@@ -1,0 +1,1 @@
+{"id":57,"first_height":78375,"actions_count":2,"signed_tx_count":0,"nonce":0,"hash":"astria1e4cwdkuslheq6e525znrepclnx9mszj73dem88","is_bridge":false,"is_ibc_relayer":false,"is_sudo":false,"is_ibc_sudo":false,"balances":[{"currency":"transfer/channel-0/utia","value":"170000"}]}

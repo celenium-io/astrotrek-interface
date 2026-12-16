@@ -1,0 +1,1 @@
+{"id":96,"first_height":80050,"actions_count":0,"signed_tx_count":0,"nonce":0,"hash":"astria1httvcs2vqcssz3hqy7zf5d5df8hyar0e8nz7tr","is_bridge":false,"is_ibc_relayer":false,"is_sudo":false,"is_ibc_sudo":false,"balances":[{"currency":"transfer/channel-1/uusdc","value":"100000"}]}

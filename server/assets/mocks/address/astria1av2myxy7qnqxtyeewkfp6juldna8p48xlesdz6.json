@@ -1,0 +1,1 @@
+{"id":8534,"first_height":261267,"actions_count":1,"signed_tx_count":45929,"nonce":45928,"hash":"astria1av2myxy7qnqxtyeewkfp6juldna8p48xlesdz6","is_bridge":false,"is_ibc_relayer":false,"is_sudo":false,"is_ibc_sudo":false,"balances":[{"currency":"nria","value":"0"},{"currency":"transfer/channel-2/uosmo","value":"2"}]}
