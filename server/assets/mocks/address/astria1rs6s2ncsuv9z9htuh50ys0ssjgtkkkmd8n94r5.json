@@ -1,0 +1,1 @@
+{"id":170433,"first_height":3365321,"actions_count":0,"signed_tx_count":0,"nonce":0,"hash":"astria1rs6s2ncsuv9z9htuh50ys0ssjgtkkkmd8n94r5","is_bridge":false,"is_ibc_relayer":false,"is_sudo":false,"is_ibc_sudo":false,"balances":[{"currency":"transfer/channel-1/uusdc","value":"10"},{"currency":"transfer/channel-3/stutia","value":"20"}]}

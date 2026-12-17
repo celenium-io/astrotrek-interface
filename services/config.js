@@ -17,6 +17,8 @@ export const useServerURL = () => {
 	const requestURL = useRequestURL()
 	const runtimeConfig = useRuntimeConfig()
 
+	if(runtimeConfig.public.SHOWCASE) return `${requestURL.origin}/mock-api`
+
 	switch (requestURL.hostname) {
 		case "astrotrek.io":
 			return Server.API.mainnet
@@ -35,6 +37,8 @@ export const useServerURL = () => {
 export const useSocketURL = () => {
 	const requestURL = useRequestURL()
 	const runtimeConfig = useRuntimeConfig()
+
+	if (runtimeConfig.public.SHOWCASE) return null
 
 	switch (requestURL.hostname) {
 		case "astrotrek.io":

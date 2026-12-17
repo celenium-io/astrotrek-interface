@@ -41,7 +41,7 @@ watch(
 )
 
 watch(
-	() => lastHead,
+	() => lastHead.value?.total_tx,
 	() => {
 		getLatestTransactions()
 	},

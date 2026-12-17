@@ -1,6 +1,7 @@
 <script setup>
 /** Vendor */
 import { DateTime } from "luxon"
+import { useNow } from "@vueuse/core"
 
 /** Components */
 import LinkToEntity from "@/components/shared/LinkToEntity.vue"
@@ -28,6 +29,8 @@ const props = defineProps({
 		default: false,
 	},
 })
+
+const now = useNow({ interval: 1_000 })
 </script>
 
 <template>
@@ -97,7 +100,7 @@ const props = defineProps({
 				</Flex>
 
 				<Text size="12" weight="500" color="tertiary">
-					{{ DateTime.fromISO(b.time).toRelative({ locale: "en", style: "short" }) }}
+					{{ DateTime.fromISO(b.time).toRelative({ base: DateTime.fromJSDate(now), locale: "en", style: "short" }) }}
 				</Text>
 			</Flex>
 		</Flex>

@@ -1,5 +1,6 @@
 /** Services */
 import { useSocketURL } from "../config"
+import SocketMock from "./socketMock"
 
 /** Store */
 import { useAppStore } from "@/store/app"
@@ -7,9 +8,14 @@ import { useAppStore } from "@/store/app"
 export let socket = null
 
 export const init = () => {
+	if (useRuntimeConfig().public.SHOWCASE) return SocketMock.init()
+	
+	const url = useSocketURL()
+	if (!url) return
+
 	const appStore = useAppStore()
 
-	socket = new WebSocket(useSocketURL())
+	socket = new WebSocket(url)
 
 	socket.addEventListener("open", (e) => {
 		/** Head Subscription */
@@ -47,7 +53,8 @@ export const init = () => {
 }
 
 export const close = () => {
-	socket.close()
+	SocketMock.close()
+	socket?.close()
 }
 
 export default { init, close }

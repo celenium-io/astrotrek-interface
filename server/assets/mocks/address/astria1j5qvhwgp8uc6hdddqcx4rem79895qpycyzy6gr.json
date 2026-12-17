@@ -1,0 +1,1 @@
+{"id":8535,"first_height":261267,"actions_count":1,"signed_tx_count":46374,"nonce":46373,"hash":"astria1j5qvhwgp8uc6hdddqcx4rem79895qpycyzy6gr","is_bridge":false,"is_ibc_relayer":false,"is_sudo":false,"is_ibc_sudo":false,"balances":[{"currency":"nria","value":"0"},{"currency":"transfer/channel-3/ustrd","value":"1"}]}
