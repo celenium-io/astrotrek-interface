@@ -30,7 +30,7 @@ const getDataSizeSeries = async () => {
 		from: parseInt(DateTime.now().minus({ days: 1 }).ts / 1_000),
 	})
 	if (data) {
-		dataSizeSeries.value = data.sort((a, b) => new Date(a.time) - new Date(b.time))
+		dataSizeSeries.value = data.sort((a, b) => new Date(a.time) - new Date(b.time)).slice(-24)
 	}
 }
 
