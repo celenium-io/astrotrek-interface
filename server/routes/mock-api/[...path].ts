@@ -5,7 +5,7 @@
  *   if no such file exists → mocks/block/_/txs.json (general fixture for any id)
  */
 
-import { getMockBlock, listMockBlocks } from "~/server/utils/mockBlocks"
+import { getClock, getMockBlock, getMockHead, listMockBlocks, mapTime } from "~/server/utils/mockBlocks"
 
 const ROUTES = [
 	// main
@@ -37,22 +37,25 @@ const matchRoute = (segments: string[]) => {
 		(p) => p.length === segments.length && p.every((s, i) => s.startsWith(":") || s === segments[i]),
 	)
 	candidates.sort((a, b) => a.filter((s) => s.startsWith(":")).length - b.filter((s) => s.startsWith(":")).length)
+
 	return candidates[0]
 }
 
-const shiftTime = (value: any, delta: number): any => {
-	if (Array.isArray(value)) return value.map((v) => shiftTime(v, delta))
+const shiftTime = (value: any, map: (t: number) => number): any => {
+	if (Array.isArray(value)) return value.map((v) => shiftTime(v, map))
 	if (value && typeof value === "object") {
 		const result: Record<string, any> = {}
 		for (const [key, v] of Object.entries(value)) {
-            if ((key === "time" || key.endsWith("_time")) && typeof v === "string" && !Number.isNaN(Date.parse(v))) {
-				result[key] = new Date(Date.parse(v) + delta).toISOString()
+			if ((key === "time" || key.endsWith("_time")) && typeof v === "string" && !Number.isNaN(Date.parse(v))) {
+				result[key] = new Date(map(Date.parse(v))).toISOString()
 			} else {
-				result[key] = shiftTime(v, delta)
+				result[key] = shiftTime(v, map)
 			}
 		}
+
 		return result
 	}
+
 	return value
 }
 
@@ -71,21 +74,24 @@ export default defineEventHandler(async (event) => {
 	}
 
 	const storage = useStorage("assets:server")
-    const routeKey = pattern.join("/")
+	const routeKey = pattern.join("/")
+	const query = getQuery(event)
+	const clock = await getClock()
 	let data: any = null
 	let paginated = false
 
-    if (routeKey === "block") {
-		data = await listMockBlocks(getQuery(event))
+	if (routeKey === "head") {
+		data = await getMockHead(clock, await storage.getItem<any>("mocks/head.json"))
+	} else if (routeKey === "block") {
+		data = await listMockBlocks(query, clock)
 		paginated = true
 	} else if (routeKey === "block/:height") {
 		data = await getMockBlock(Number(segments[1]))
 	} else {
 		let suffix = ""
 		if (routeKey === "rollup/:hash/all_actions") {
-			const q = getQuery(event)
-			const bridge = q.bridge_actions !== "false"
-			const rollup = q.rollup_actions !== "false"
+			const bridge = query.bridge_actions !== "false"
+			const rollup = query.rollup_actions !== "false"
 			suffix = bridge && !rollup ? "_bridge" : !bridge && rollup ? "_rollup" : ""
 		}
 		const fallback = pattern.map((s, i) => (s.startsWith(":") ? "_" : segments[i])).join("/")
@@ -94,31 +100,45 @@ export default defineEventHandler(async (event) => {
 	}
 
 	if (data === null) {
-		console.warn(`[mock-api] no fixture for /${path} (tried mocks/${path}.json)`)
+		console.warn(`[mock-api] no fixture for /${path}`)
 		throw createError({ statusCode: 404, statusMessage: `No fixture for /${path}` })
 	}
 
-    if (routeKey === "tx" && Array.isArray(data)) {
-		const q = getQuery(event)
-		if (q.height) data = data.filter((t: any) => t.height === Number(q.height))
-		if (q.status) data = data.filter((t: any) => t.status === q.status)
-		if (q.action_types) {
-			const types = String(q.action_types).split(",")
+	if (routeKey === "tx" && Array.isArray(data)) {
+		if (query.height) data = data.filter((t: any) => t.height === Number(query.height))
+		if (query.status) data = data.filter((t: any) => t.status === query.status)
+		if (query.action_types) {
+			const types = String(query.action_types).split(",")
 			data = data.filter((t: any) => t.action_types?.some((a: string) => types.includes(a)))
 		}
 	}
 
+	const isSeries = routeKey.startsWith("stats/") || routeKey === "price/:pair/series/:tf"
+	if (isSeries) {
+		const HOUR = 3_600_000
+		const delta = Math.round((clock.k * clock.idx.period) / HOUR) * HOUR
+		data = shiftTime(data, (t) => t + delta)
+		if (Array.isArray(data)) {
+			const from = query.from ? Number(query.from) * 1000 : -Infinity
+			const to = Math.min(query.to ? Number(query.to) * 1000 : Infinity, clock.now)
+			data = data.filter((p: any) => {
+				if (!p?.time) return true
+				const t = Date.parse(p.time)
+				return t >= from && t <= to
+			})
+		}
+	} else {
+		data = shiftTime(data, (t) => mapTime(t, clock))
+	}
+
 	if (Array.isArray(data) && !paginated) {
-		const query = getQuery(event)
+		if (!isSeries && data.length && data.every((i: any) => typeof i?.time === "string")) {
+			data = [...data].sort((a, b) => Date.parse(b.time) - Date.parse(a.time))
+		}
 		if (query.sort === "asc") data = [...data].reverse()
 		const offset = Number(query.offset) || 0
 		const limit = Number(query.limit) || data.length
 		data = data.slice(offset, offset + limit)
-	}
-
-	const meta = await storage.getItem<{ capturedAt: string }>("mocks/_meta.json")
-	if (meta?.capturedAt) {
-		data = shiftTime(data, Date.now() - Date.parse(meta.capturedAt))
 	}
 
 	return data

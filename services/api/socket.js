@@ -1,5 +1,6 @@
 /** Services */
 import { useSocketURL } from "../config"
+import SocketMock from "./socketMock"
 
 /** Store */
 import { useAppStore } from "@/store/app"
@@ -7,6 +8,8 @@ import { useAppStore } from "@/store/app"
 export let socket = null
 
 export const init = () => {
+	if (useRuntimeConfig().public.SHOWCASE) return SocketMock.init()
+	
 	const url = useSocketURL()
 	if (!url) return
 
@@ -50,6 +53,7 @@ export const init = () => {
 }
 
 export const close = () => {
+	SocketMock.close()
 	socket?.close()
 }
 
